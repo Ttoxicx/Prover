@@ -17,6 +17,13 @@ message(STATUS "EXECUTABLE NAME = ${PROVER_EXE}")
 
 add_executable(${PROVER_EXE} ${my_src_list} ${my_head_list})
 
+add_custom_target(CopyShaders ALL
+	COMMAND ${CMAKE_COMMAND} -E copy_directory
+		"${PROJECT_SOURCE_DIR}/Prover/Engine/Shaders/GLSL"
+		"${EXECUTABLE_OUTPUT_PATH}/GLSL"
+	COMMENT "Copying shaders")
+add_dependencies(${PROVER_EXE} CopyShaders)
+
 set(glfwlib "${PROJECT_SOURCE_DIR}/Prover/Engine/ThirdDependencies/glfw/lib/glfw3.lib" )
 
 list(APPEND my_libraries ${glfwlib})

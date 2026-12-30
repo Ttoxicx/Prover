@@ -52,7 +52,7 @@ public:
 		_useTexture = useTexture;
 		shader->setParameters1b("useTexture", useTexture);
 	}
-	void setShiness(float shininess) {
+	void setShininess(float shininess) {
 		_shininess = shininess;
 		shader->setParameters1f("shininess", shininess);
 	}
@@ -75,7 +75,7 @@ private:
 	glm::vec3 _maxDiffuse = glm::vec3(0.9f, 0.9f, 0.9f);
 	glm::vec3 _maxSpecular = glm::vec3(1.f, 1.f, 1.f);
 	//todo Texture
-	/*sampler2D ambinetTex;
+	/*sampler2D ambientTex;
 	sampler2D diffuseTex;
 	sampler2D specularTex;
 	sampler2D normalTex;*/

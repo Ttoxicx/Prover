@@ -6,7 +6,7 @@ uniform vec3 specularColor;
 uniform vec3 maxAmbient;
 uniform vec3 maxDiffuse;
 uniform vec3 maxSpecular;
-uniform sampler2D ambinetTex;
+uniform sampler2D ambientTex;
 uniform sampler2D diffuseTex;
 uniform sampler2D specularTex;
 uniform sampler2D normalTex;
@@ -19,6 +19,8 @@ in vec3 tangent;
 in vec3 color;
 in vec2 texCoord;
 in vec3 eyePos;
+
+out vec4 FragColor;
 
 //将切线空间的法线转到世界空间
 vec3 calculateNormal()
@@ -34,32 +36,32 @@ vec3 calculateNormal()
 }
 
 //计算平行光光照
-vec3 calculateDirectionalLight(DirectionalLight light,vec3 normal,vec3 ambinetColor,vec3 diffuseColor,vec3 specularColor)
+vec3 calculateDirectionalLight(DirectionalLight light,vec3 normal,vec3 ambientColor,vec3 diffuseColor,vec3 specularColor)
 {
 	vec3 eyeDir=normalize(fragPos-eyePos);
 	float diffuse=max(dot(-light.lightDir,normal),0.0);
 	float specular=pow(max(dot(reflect(light.lightDir,normal),-eyeDir),0.0),shininess);
-	vec3 ambientResult=maxAmbient*light.lightColor*ambinetColor;
+	vec3 ambientResult=maxAmbient*light.lightColor*ambientColor;
 	vec3 diffuseResult=diffuse*maxDiffuse*light.lightColor*diffuseColor;
 	vec3 specularResult=specular*maxSpecular*light.lightColor*specularColor;
 	return vec3(ambientResult+diffuseResult+specularResult);
 }
 
 //计算点光光照
-vec3 calculatePointLightColor(PointLight light,vec3 normal,vec3 ambinetColor,vec3 diffuseColor,vec3 specularColor)
+vec3 calculatePointLightColor(PointLight light,vec3 normal,vec3 ambientColor,vec3 diffuseColor,vec3 specularColor)
 {
 	vec3 lightDir=normalize(fragPos-light.lightPos);
 	vec3 eyeDir=normalize(fragPos-eyePos);
 	float dist=distance(fragPos,light.lightPos);
 	float ratio=1.0f/(light.constant+dist*light.linear+dist*dist*light.quadratic);
-	vec3 ambientResult=maxAmbient*ambinetColor*light.lightColor;
+	vec3 ambientResult=maxAmbient*ambientColor*light.lightColor;
 	vec3 diffuseResult=max(dot(-lightDir,normal),0.0f)*maxDiffuse*diffuseColor*light.lightColor*ratio;
 	vec3 specularResult=pow(max(dot(reflect(lightDir,normal),-eyeDir),0.0f),32.0f)*maxSpecular*specularColor*light.lightColor*ratio;
 	return vec3(ambientResult+diffuseResult+specularResult);
 }
 
 //计算聚光
-vec3 calculateSpotLight(SpotLight light,vec3 normal,vec3 ambinetColor,vec3 diffuseColor,vec3 specularColor)
+vec3 calculateSpotLight(SpotLight light,vec3 normal,vec3 ambientColor,vec3 diffuseColor,vec3 specularColor)
 {
 	vec3 lightDir=normalize(fragPos-light.lightPos);
 	vec3 eyeDir=normalize(fragPos-eyePos);
@@ -76,7 +78,7 @@ vec3 calculateSpotLight(SpotLight light,vec3 normal,vec3 ambinetColor,vec3 diffu
 	}
 	float diffuse=max(dot(-lightDir,normal),0.0f);
 	float specular=pow(max(dot(reflect(lightDir,normal),-eyeDir),0.0),shininess);
-	vec3 ambientResult=maxAmbient*light.lightColor*ambinetColor;
+	vec3 ambientResult=maxAmbient*light.lightColor*ambientColor;
 	vec3 diffuseResult= range*diffuse*maxDiffuse*light.lightColor*diffuseColor;
 	vec3 specularResult=range*specular*maxSpecular*light.lightColor*specularColor;
 	return vec3(ambientResult+diffuseResult+specularResult+range);
@@ -93,7 +95,7 @@ void main()
 	vec3 specularReal;
 	if(useTexture){
 		nReal=calculateNormal();
-		ambientReal=texture(ambinetTex,texCoord).xyz;
+		ambientReal=texture(ambientTex,texCoord).xyz;
 		diffuseReal=texture(diffuseTex,texCoord).xyz;
 		specularReal=texture(specularTex,texCoord).xyz;
 	}else{
@@ -117,5 +119,5 @@ void main()
 
 	//todo 处理高动态范围
 
-	gl_FragColor=vec4(directionalResult+pointLightResult+spotLightResult,1.f);
+	FragColor=vec4(directionalResult+pointLightResult+spotLightResult,1.f);
 }
